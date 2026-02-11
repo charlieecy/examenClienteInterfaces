@@ -1,0 +1,192 @@
+<div class="min-h-screen bg-base-200 py-8">
+  <div class="max-w-4xl mx-auto">
+    <h1 class="text-3xl font-bold text-center mb-8">KILOMETRAJE - DIETAS</h1>
+
+    <div class="card bg-base-100 shadow-xl">
+      <div class="card-body">
+        <form [formGroup]="kilometrajeForm">
+
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text">Nombre</span>
+              </label>
+              <input type="text" formControlName="nombre" class="input input-bordered w-full" />
+              <label class="label" *ngIf="tieneError('nombre')">
+                <span class="label-text-alt text-error">El nombre debe tener entre 2 y 100 caracteres</span>
+              </label>
+            </div>
+
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text">DNI / NIE</span>
+              </label>
+              <input type="text" formControlName="dni" class="input input-bordered w-full" />
+              <label class="label" *ngIf="tieneError('dni')">
+                <span class="label-text-alt text-error">DNI/NIE inválido. Formatos: 12345678A o X1234567A</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-4 mb-4">
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text">Hora inicio</span>
+              </label>
+              <input type="text" formControlName="horaInicio" class="input input-bordered w-full" />
+              <label class="label" *ngIf="tieneError('horaInicio')">
+                <span class="label-text-alt text-error">Formato inválido. Use HH:MM</span>
+              </label>
+            </div>
+
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text">Hora final</span>
+              </label>
+              <input type="text" formControlName="horaFinal" class="input input-bordered w-full" />
+              <label class="label" *ngIf="tieneError('horaFinal')">
+                <span class="label-text-alt text-error">Formato inválido. Use HH:MM</span>
+              </label>
+            </div>
+
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text">Número de horas</span>
+              </label>
+              <input type="text" formControlName="numeroHoras" class="input input-bordered w-full" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-4 mb-4">
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text">Fecha</span>
+              </label>
+              <input type="text" formControlName="fecha" placeholder="dd/mm/aaaa" class="input input-bordered w-full" />
+              <label class="label" *ngIf="tieneError('fecha')">
+                <span class="label-text-alt text-error">Fecha inválida. Use dd/mm/aaaa y debe ser anterior a hoy</span>
+              </label>
+            </div>
+
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text">Ciudad</span>
+              </label>
+              <select formControlName="ciudad" class="select select-bordered w-full">
+                <option value="">Selecciona una ciudad</option>
+                <option value="Madrid">Madrid</option>
+                <option value="Leganés">Leganés</option>
+                <option value="Alcorcón">Alcorcón</option>
+                <option value="Fuenlabrada">Fuenlabrada</option>
+                <option value="Pozuelo de Alarcón">Pozuelo de Alarcón</option>
+              </select>
+              <label class="label" *ngIf="tieneError('ciudad')">
+                <span class="label-text-alt text-error">Debe seleccionar una ciudad</span>
+              </label>
+            </div>
+
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text">KM</span>
+              </label>
+              <input type="text" formControlName="km" class="input input-bordered w-full" />
+            </div>
+          </div>
+
+          <div class="flex justify-end mb-6">
+            <button type="button" (click)="anadirViaje()" [disabled]="!puedeAnadir"
+              class="btn btn-primary">AÑADIR</button>
+          </div>
+        </form>
+
+        <div class="overflow-x-auto mb-4" *ngIf="registrosViajes.length > 0">
+          <table class="table table-zebra w-full">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Ciudad</th>
+                <th>KM</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let registro of registrosViajes; let i = index">
+                <td>{{ registro.fecha }}</td>
+                <td>{{ registro.ciudad }}</td>
+                <td>{{ registro.km }}</td>
+                <td>
+                  <button type="button" (click)="borrarViaje(i)" class="btn btn-sm btn-error">BORRAR</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 mb-4">
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text">KM totales</span>
+            </label>
+            <input type="text" [value]="kmTotales" class="input input-bordered w-full" [disabled]="true" />
+          </div>
+
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text">Importe total</span>
+            </label>
+            <input type="text" [value]="importeTotal.toFixed(2)" class="input input-bordered w-full"
+              [disabled]="true" />
+          </div>
+        </div>
+
+        <div class="flex justify-center">
+          <button type="button" (click)="grabar()" [disabled]="!puedeGrabar" class="btn btn-success">GRABAR</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <dialog [open]="mostrarModal" class="modal">
+    <div class="modal-box max-w-3xl">
+      <h3 class="font-bold text-lg mb-4">Resumen</h3>
+      <div class="py-4">
+        <p class="mb-2"><strong>Nombre:</strong> {{ datosFormulario.nombre }}</p>
+        <p class="mb-2"><strong>DNI / NIE:</strong> {{ datosFormulario.dni }}</p>
+        <p class="mb-2"><strong>Hora inicio:</strong> {{ datosFormulario.horaInicio }}</p>
+        <p class="mb-2"><strong>Hora final:</strong> {{ datosFormulario.horaFinal }}</p>
+        <p class="mb-2"><strong>Número de horas:</strong> {{ datosFormulario.numeroHoras }}</p>
+
+        <div class="divider"></div>
+
+        <h4 class="font-semibold text-md mb-3">Viajes registrados</h4>
+        <div class="overflow-x-auto mb-4" *ngIf="registrosViajes.length > 0">
+          <table class="table table-zebra table-sm w-full">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Ciudad</th>
+                <th>KM</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let registro of registrosViajes">
+                <td>{{ registro.fecha }}</td>
+                <td>{{ registro.ciudad }}</td>
+                <td>{{ registro.km }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-sm text-gray-500 mb-3" *ngIf="registrosViajes.length === 0">No hay viajes registrados</p>
+
+        <div class="divider"></div>
+
+        <p class="mb-2"><strong>KM totales:</strong> {{ kmTotales }}</p>
+        <p class="mb-2"><strong>Importe total:</strong> {{ importeTotal.toFixed(2) }} €</p>
+      </div>
+      <div class="modal-action">
+        <button type="button" (click)="cerrarModal()" class="btn">Cerrar</button>
+      </div>
+    </div>
+  </dialog>
+</div>
